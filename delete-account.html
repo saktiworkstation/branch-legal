@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Branch — Delete account / Hapus akun</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<header>
+  <h1 data-t="title"></h1>
+  <p class="meta"><span data-t="publisher"></span> · <a href="mailto:cvganeshasukses@gmail.com">cvganeshasukses@gmail.com</a></p>
+  <nav><button class="link" type="button" data-lang="en">English</button> · <button class="link" type="button" data-lang="id">Bahasa Indonesia</button> · <a href="index.html" data-t="home"></a></nav>
+</header>
+
+<p data-t="intro"></p>
+<h3 data-t="deletedHead"></h3>
+<ul>
+  <li data-t="deleted1"></li>
+  <li data-t="deleted2"></li>
+  <li data-t="deleted3"></li>
+</ul>
+<h3 data-t="keptHead"></h3>
+<ul>
+  <li data-t="kept1"></li>
+  <li data-t="kept2"></li>
+  <li data-t="kept3"></li>
+</ul>
+
+<section class="panel" id="signedOut" hidden>
+  <p data-t="signInText"></p>
+  <button type="button" id="signIn" data-t="signIn"></button>
+  <p class="meta" data-t="guest"></p>
+</section>
+
+<section class="panel" id="signedIn" hidden>
+  <p><span data-t="signedInAs"></span> <strong id="email"></strong></p>
+  <label><input type="checkbox" id="confirm"> <span data-t="confirm"></span></label>
+  <button type="button" class="danger" id="delete" disabled data-t="delete"></button>
+  <button type="button" class="link" id="signOut" data-t="signOut"></button>
+</section>
+
+<section class="panel" id="done" hidden>
+  <p data-t="done"></p>
+</section>
+
+<p class="status" id="status" role="status" aria-live="polite"></p>
+<p class="meta" data-t="email"></p>
+</main>
+
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+const supabaseUrl = "https://rzmocbpcfdpmoklrtovl.supabase.co";
+const publishableKey = "sb_publishable_Qk1yll-92dlygWCjGWyeZw_k7Y5ENLV";
+const pageUrl = location.origin + location.pathname;
+
+const text = {
+  en: {
+    title: "Branch — Delete your account",
+    publisher: "Publisher: swstation",
+    home: "Legal pages",
+    intro: "This page deletes your Branch online account and all data linked to it, without opening the game. Sign in with the Google account you use in Branch.",
+    deletedHead: "Deleted immediately and permanently",
+    deleted1: "Your account (account id, Google email and Google user id).",
+    deleted2: "Cloud save, display name, public profile, leaderboard entries and reports you sent.",
+    deleted3: "Purchase and entitlement records (VIP, Monthly Pass), rewarded-ad, daily-claim and reward records, and rate-limit counters.",
+    keptHead: "Not deleted",
+    kept1: "Profiles saved on your device: delete them in the game or uninstall Branch.",
+    kept2: "Google Play keeps its own order history under Google's privacy policy. VIP, Pass and other purchases are lost and are not refunded.",
+    kept3: "Advertising data held by Google AdMob: reset or delete your advertising ID in Android settings.",
+    signInText: "Sign in to confirm that the account is yours.",
+    signIn: "Sign in with Google",
+    guest: "Guest accounts are anonymous and cannot be signed into here: delete them in the game under Account → Delete account, or link Google there first.",
+    signedInAs: "Signed in as",
+    confirm: "I understand that my Branch account and its online data will be deleted permanently.",
+    delete: "Delete my account",
+    signOut: "Sign out",
+    deleting: "Deleting…",
+    signingIn: "Opening Google…",
+    done: "Your account and all linked online data have been deleted. You can close this page.",
+    failed: "Deletion failed. Please try again or contact us by email.",
+    signInFailed: "Sign-in failed. Please try again.",
+    email: "You can also ask for deletion by email from the address on your Google account; we answer within 30 days.",
+  },
+  id: {
+    title: "Branch — Hapus akun Anda",
+    publisher: "Penerbit: swstation",
+    home: "Halaman legal",
+    intro: "Halaman ini menghapus akun online Branch Anda beserta semua data yang terhubung, tanpa membuka game. Masuklah dengan akun Google yang Anda pakai di Branch.",
+    deletedHead: "Dihapus segera dan permanen",
+    deleted1: "Akun Anda (ID akun, email Google, dan ID pengguna Google).",
+    deleted2: "Simpanan cloud, nama tampilan, profil publik, entri papan peringkat, dan laporan yang Anda kirim.",
+    deleted3: "Catatan pembelian dan hak akses (VIP, Pass Bulanan), catatan iklan berhadiah, klaim harian dan hadiah, serta penghitung batas permintaan.",
+    keptHead: "Tidak dihapus",
+    kept1: "Profil yang tersimpan di perangkat: hapus di dalam game atau copot pemasangan Branch.",
+    kept2: "Google Play menyimpan riwayat pesanannya sendiri sesuai kebijakan privasi Google. VIP, Pass, dan pembelian lain hilang dan tidak dikembalikan dananya.",
+    kept3: "Data iklan yang disimpan Google AdMob: reset atau hapus ID iklan di pengaturan Android.",
+    signInText: "Masuk untuk memastikan akun ini milik Anda.",
+    signIn: "Masuk dengan Google",
+    guest: "Akun Tamu bersifat anonim dan tidak dapat dimasuki di sini: hapus di dalam game lewat Akun → Hapus akun, atau tautkan Google di sana terlebih dahulu.",
+    signedInAs: "Masuk sebagai",
+    confirm: "Saya mengerti bahwa akun Branch saya dan data online-nya akan dihapus permanen.",
+    delete: "Hapus akun saya",
+    signOut: "Keluar",
+    deleting: "Menghapus…",
+    signingIn: "Membuka Google…",
+    done: "Akun Anda dan semua data online yang terhubung telah dihapus. Anda boleh menutup halaman ini.",
+    failed: "Penghapusan gagal. Coba lagi atau hubungi kami lewat email.",
+    signInFailed: "Gagal masuk. Silakan coba lagi.",
+    email: "Anda juga dapat meminta penghapusan lewat email dari alamat akun Google Anda; kami menjawab dalam 30 hari.",
+  },
+};
+
+const element = (id) => document.getElementById(id);
+const status = element("status");
+let language = new URLSearchParams(location.search).get("lang") ?? (navigator.language.toLowerCase().startsWith("id") ? "id" : "en");
+
+function applyLanguage(next) {
+  language = text[next] ? next : "en";
+  document.documentElement.lang = language;
+  document.title = text[language].title;
+  for (const node of document.querySelectorAll("[data-t]")) node.textContent = text[language][node.dataset.t];
+}
+
+function showStatus(key, isError) {
+  status.textContent = key ? text[language][key] : "";
+  status.classList.toggle("error", Boolean(isError));
+}
+
+function show(view, session) {
+  element("signedOut").hidden = view !== "signedOut";
+  element("signedIn").hidden = view !== "signedIn";
+  element("done").hidden = view !== "done";
+  element("email").textContent = session?.user.email ?? "";
+  element("confirm").checked = false;
+  element("delete").disabled = true;
+}
+
+const supabase = createClient(supabaseUrl, publishableKey, {
+  auth: { flowType: "pkce", detectSessionInUrl: true, persistSession: true, autoRefreshToken: true },
+});
+
+async function deleteAccount() {
+  element("delete").disabled = true;
+  showStatus("deleting");
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) {
+    show("signedOut");
+    showStatus("signInFailed", true);
+    return;
+  }
+
+  try {
+    const response = await fetch(`${supabaseUrl}/functions/v1/delete_account`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${token}`, apikey: publishableKey, "Content-Type": "application/json" },
+      body: "{}",
+    });
+    const body = await response.json().catch(() => ({}));
+    if (!response.ok || body.status !== "ok") throw new Error(body.status ?? String(response.status));
+  } catch (error) {
+    console.error("delete_account", error);
+    element("delete").disabled = !element("confirm").checked;
+    showStatus("failed", true);
+    return;
+  }
+
+  await supabase.auth.signOut({ scope: "local" });
+  show("done");
+  showStatus(null);
+}
+
+for (const button of document.querySelectorAll("[data-lang]")) button.addEventListener("click", () => applyLanguage(button.dataset.lang));
+element("confirm").addEventListener("change", (event) => { element("delete").disabled = !event.target.checked; });
+element("delete").addEventListener("click", deleteAccount);
+element("signOut").addEventListener("click", async () => {
+  await supabase.auth.signOut({ scope: "local" });
+  show("signedOut");
+  showStatus(null);
+});
+element("signIn").addEventListener("click", async () => {
+  showStatus("signingIn");
+  const { error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: pageUrl } });
+  if (error) showStatus("signInFailed", true);
+});
+
+applyLanguage(language);
+const query = new URLSearchParams(location.search);
+const oauthError = query.has("error") || new URLSearchParams(location.hash.slice(1)).has("error");
+const { data, error } = await supabase.auth.getSession();
+if (query.has("code") || oauthError) history.replaceState(null, "", pageUrl);
+const session = data.session;
+if (session && !session.user.is_anonymous) show("signedIn", session);
+else show("signedOut");
+if (error || oauthError) showStatus("signInFailed", true);
+</script>
+</body>
+</html>
